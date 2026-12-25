@@ -79,18 +79,17 @@ RUN curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /
   && apt-get update && apt-get install -y --no-install-recommends docker-ce-cli \
   && rm -rf /var/lib/apt/lists/*
 
-# Pre-install essential VS Code extensions
+# Pre-install essential VS Code extensions (Open VSX compatible)
 RUN mkdir -p /home/coder/.config /home/coder/.local \
   && chown -R coder:coder /home/coder
 USER coder
-RUN code-server --install-extension ms-dotnettools.csharp \
-  && code-server --install-extension ms-dotnettools.csdevkit \
-  && code-server --install-extension esbenp.prettier-vscode \
+RUN code-server --install-extension esbenp.prettier-vscode \
   && code-server --install-extension dbaeumer.vscode-eslint \
   && code-server --install-extension bradlc.vscode-tailwindcss \
   && code-server --install-extension eamodio.gitlens \
   && code-server --install-extension ms-azuretools.vscode-docker \
-  && code-server --install-extension github.copilot
+  && code-server --install-extension usernamehw.errorlens \
+  && code-server --install-extension Continue.continue
 
 USER root
 
