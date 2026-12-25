@@ -80,6 +80,8 @@ RUN curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /
   && rm -rf /var/lib/apt/lists/*
 
 # Pre-install essential VS Code extensions
+RUN mkdir -p /home/coder/.config /home/coder/.local \
+  && chown -R coder:coder /home/coder
 USER coder
 RUN code-server --install-extension ms-dotnettools.csharp \
   && code-server --install-extension ms-dotnettools.csdevkit \
