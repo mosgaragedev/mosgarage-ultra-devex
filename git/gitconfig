@@ -1,0 +1,82 @@
+# Shared git configuration. Included from ~/.gitconfig by scripts/post-create.sh.
+# Signing (gpg.format, user.signingkey, commit.gpgsign) is configured there too,
+# because it depends on which SSH key exists at runtime.
+
+[init]
+	defaultBranch = main
+
+[core]
+	editor = nano
+	autocrlf = input
+	filemode = true
+	pager = delta
+	untrackedCache = true
+	fsmonitor = false
+
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	navigate = true
+	line-numbers = true
+	side-by-side = false
+	light = false
+	true-color = never
+
+[merge]
+	conflictstyle = zdiff3
+
+[diff]
+	colorMoved = default
+	algorithm = histogram
+
+[fetch]
+	prune = true
+	pruneTags = true
+
+[pull]
+	rebase = true
+	autostash = true
+
+[rebase]
+	autoStash = true
+	autoSquash = true
+	updateRefs = true
+
+[push]
+	autoSetupRemote = true
+	default = current
+	followTags = true
+
+[rerere]
+	enabled = true
+
+[commit]
+	verbose = true
+
+[status]
+	showUntrackedFiles = all
+
+[help]
+	autocorrect = 10
+
+[alias]
+	st = status -sb
+	co = checkout
+	sw = switch
+	br = branch
+	ci = commit
+	cm = commit -m
+	ca = commit --amend --no-edit
+	unstage = restore --staged
+	last = log -1 --stat
+	lg = log --graph --abbrev-commit --decorate --date=relative --format=format:'%C(bold blue)%h%C(reset) - %C(bold green)(%ar)%C(reset) %C(white)%s%C(reset) %C(dim white)- %an%C(reset)%C(auto)%d%C(reset)'
+	lol = log --graph --decorate --oneline --all
+	who = shortlog -sn --no-merges
+	aliases = config --get-regexp '^alias\\.'
+	undo = reset --soft HEAD~1
+	uncommit = reset --mixed HEAD~1
+	wip = !git add -A && git commit -m 'wip: checkpoint'
+	cleanup = !git branch --merged | grep -vE '^\\*|main|master|dev' | xargs -r git branch -d
+	root = rev-parse --show-toplevel
+	recent = for-each-ref --sort=-committerdate --count=15 --format='%(refname:short)' refs/heads/

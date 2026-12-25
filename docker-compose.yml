@@ -1,0 +1,220 @@
+# =============================================================================
+#  Dev container stack: workspace + PostgreSQL 18/pgvector + Valkey + Adminer
+# =============================================================================
+#  Started by VS Code (Dev Containers) or manually:
+#    docker compose -f .devcontainer/docker-compose.yml up -d --build
+#
+#  Optional overrides live in .devcontainer/.env (see .env.example).
+#  NOTE: compose reads ".env" from this directory, not the repo root.
+# =============================================================================
+name: mosgarage-ultra-devex
+
+services:
+  # ---------------------------------------------------------------------------
+  # The dev environment you attach to.
+  # ---------------------------------------------------------------------------
+  workspace:
+    image: mosgarage/mosgarage-ultra-devex-workspace:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    init: true
+    hostname: devcontainer
+    # Docker-in-Docker needs privileged. If your host is trusted and you prefer
+    # Docker-outside-of-Docker, drop "privileged" and uncomment the socket mount
+    # below instead (and remove the dind volume).
+    privileged: true
+    # The base image's own entrypoint drops into a login shell and would exit
+    # immediately without a TTY. Dev Containers replaces this entrypoint at
+    # start (running the feature entrypoints first), so this only affects a
+    # bare "docker compose up".
+    entrypoint: ["/bin/bash", "-c", "exec sleep infinity"]
+    working_dir: /workspaces/workspace
+    volumes:
+      - ..:/workspaces/workspace:cached
+      - devcontainer-home:/home/vscode
+      - dind-var-lib-docker:/var/lib/docker
+      # --- Docker-outside-of-Docker alternative (DooD) -----------------------
+      # - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      # Databases -------------------------------------------------------------
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-dev}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-devpassword}
+      PGDATABASE: ${POSTGRES_DB:-devdb}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dev}:${POSTGRES_PASSWORD:-devpassword}@postgres:5432/${POSTGRES_DB:-devdb}?schema=public
+      PGVECTOR_ENABLED: "true"
+      REDIS_URL: redis://valkey:6379/0
+      VALKEY_URL: redis://valkey:6379/0
+      # Tooling ---------------------------------------------------------------
+      DOCKER_BUILDKIT: "1"
+      COMPOSE_DOCKER_CLI_BUILD: "1"
+      TZ: ${TZ:-UTC}
+      # Web IDE (leave empty to auto-generate a token inside the container) ---
+      VSCODE_WEB_PORT: "8000"
+      VSCODE_WEB_HOST: "0.0.0.0"
+      VSCODE_WEB_TOKEN: ${VSCODE_WEB_TOKEN:-}
+    ports:
+      # Web IDE. Change WEB_IDE_PORT (or VSCODE_WEB_TOKEN in .env) as needed.
+      - "${WEB_IDE_PORT:-8000}:8000"
+      # Node.js backend server.
+      - "${API_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    # "Too many open files" protection for Node/Rust/.NET toolchains.
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 1048576
+      nproc: 65535
+      memlock:
+        soft: -1
+        hard: -1
+    # NOTE: no sysctls here on purpose. Docker rejects the fs.inotify.* family
+    # ("sysctl ... is not in a separate kernel namespace") on current kernels,
+    # which makes this container impossible to create. Raise watcher limits on
+    # the Linux host instead: see README -> Performance -> Host tuning.
+    healthcheck:
+      test: ["CMD-SHELL", "test -d /workspaces/workspace"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - devex
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL 18 + pgvector (AI / RAG workloads)
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    shm_size: 256mb
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-devpassword}
+      POSTGRES_DB: ${POSTGRES_DB:-devdb}
+      POSTGRES_INITDB_ARGS: "--data-checksums --encoding=UTF8"
+      TZ: ${TZ:-UTC}
+    # pg_stat_statements needs a preload; logical WAL keeps CDC/replication open.
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - max_connections=300
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - wal_level=logical
+    ports:
+      # Host access is loopback-only by default. Remove "127.0.0.1:" to expose
+      # the database on your LAN (not recommended).
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # PostgreSQL 18 changed PGDATA to /var/lib/postgresql/18/docker and the
+      # image volume to /var/lib/postgresql. Do not use .../data here.
+      - postgres-data:/var/lib/postgresql
+      - ./postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dev} -d ${POSTGRES_DB:-devdb}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    networks:
+      - devex
+
+  # ---------------------------------------------------------------------------
+  # Valkey 9 (Redis-compatible): cache, queues, pub/sub, streams
+  # ---------------------------------------------------------------------------
+  valkey:
+    image: valkey/valkey:9.0-alpine
+    restart: unless-stopped
+    # volatile-lru keeps never-expiring keys (streams/queues) safe from eviction.
+    command:
+      [
+        "valkey-server",
+        "--appendonly",
+        "yes",
+        "--appendfsync",
+        "everysec",
+        "--maxmemory",
+        "512mb",
+        "--maxmemory-policy",
+        "volatile-lru",
+        "--save",
+        "300",
+        "10",
+      ]
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    networks:
+      - devex
+
+  # ---------------------------------------------------------------------------
+  # Adminer: lightweight DB GUI (http://localhost:8080)
+  # ---------------------------------------------------------------------------
+  adminer:
+    image: adminer:6
+    restart: unless-stopped
+    environment:
+      ADMINER_DEFAULT_SERVER: postgres
+      ADMINER_DESIGN: dracula
+    ports:
+      - "127.0.0.1:${ADMINER_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - devex
+
+  # ---------------------------------------------------------------------------
+  # Optional AI profile: Ollama local LLM server (--profile ai)
+  # ---------------------------------------------------------------------------
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ai"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${OLLAMA_PORT:-11434}:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - devex
+
+  # ---------------------------------------------------------------------------
+  # Optional tools profile: Mailpit local SMTP/email catcher (--profile tools)
+  # ---------------------------------------------------------------------------
+  mailpit:
+    image: axllent/mailpit:latest
+    profiles: ["tools"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    networks:
+      - devex
+
+volumes:
+  devcontainer-home:
+  dind-var-lib-docker:
+  postgres-data:
+  valkey-data:
+  ollama-data:
+
+networks:
+  devex:
+    driver: bridge

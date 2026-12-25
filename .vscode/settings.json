@@ -1,0 +1,293 @@
+{
+    "workbench.colorCustomizations": {
+        "editor.lineHighlightBackground": "#1073cf2d",
+        "editor.lineHighlightBorder": "#9fced11f"
+    }
+},
+{
+    // ================= Editor =================
+    "editor.fontFamily": "Consolas, 'Courier New', monospace",
+    "editor.fontSize": 15,
+    "editor.fontLigatures": true,
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true,
+    "editor.wordWrapColumn": 80,
+    "editor.minimap.enabled": false,
+    "editor.minimap.renderCharacters": false,
+    "editor.snippetSuggestions": "top",
+    "editor.wordBasedSuggestions": "off",
+    "editor.guides.indentation": true,
+    "editor.autoIndentOnPaste": true,
+    "editor.columnSelection": true,
+    "editor.definitionLinkOpensInPeek": true,
+    "editor.bracketPairColorization.independentColorPoolPerBracketType": true,
+    "editor.formatOnSave": true,
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.codeActionsOnSave": {
+      "source.fixAll.eslint": "explicit"
+    },
+    "[vue]": {
+      "editor.defaultFormatter": "Vue.volar"
+    },
+    "prettier.singleQuote": true,
+    "prettier.printWidth": 80,
+    "prettier.trailingComma": "all",
+    "prettier.semi": true,
+    "prettier.useTabs": false,
+    "prettier.bracketSpacing": true,
+    "emmet.syntaxProfiles": { "javascript": "jsx" },
+    "html.suggest.html5": true,
+    "errorLens.enabledDiagnosticLevels": ["error", "warning"],
+    "color-highlight.markerType": "outline",
+
+    // ================= Files =================
+    "files.autoSave": "afterDelay",
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "files.associations": {
+      "**/frontmatter.json": "jsonc",
+      "**/.frontmatter/config/*.json": "jsonc",
+      ".env": "dotenv",
+      ".env*": "dotenv"
+    },
+    "files.exclude": {
+      "**/.git": true,
+      "**/.svn": true,
+      "**/.DS_Store": true,
+      "**/node_modules": true,
+      "**/.idea": true,
+      "**/.vscode": false,
+      "**/yarn.lock": true,
+      "**/tmp": true,
+      "**/.trunk/*actions/": true,
+      "**/.trunk/logs/": true,
+      "**/.trunk/*notifications/": true,
+      "**/.trunk/out/": true,
+      "**/.trunk/*plugins/": true
+    },
+    "files.watcherExclude": {
+      "**/.git/objects/**": true,
+      "**/node_modules/**": true,
+      "**/tmp/**": true,
+      "**/.trunk/*actions/": true,
+      "**/.trunk/logs/": true,
+      "**/.trunk/*notifications/": true,
+      "**/.trunk/out/": true,
+      "**/.trunk/*plugins/": true
+    },
+    "explorer.confirmDragAndDrop": false,
+    "security.workspace.trust.untrustedFiles": "open",
+    "security.promptForLocalFileProtocolHandling": false,
+    "window.confirmSaveUntitledWorkspace": false,
+
+    // ================= Workbench =================
+    "workbench.colorTheme": "Solarized Dark",
+    "workbench.iconTheme": "vscode-icons",
+    "workbench.commandPalette.preserveInput": true,
+    "workbench.editor.alwaysShowEditorActions": true,
+    "workbench.editor.limit.enabled": true,
+    "workbench.editor.limit.value": 12,
+    "workbench.editor.limit.perEditorGroup": true,
+    "workbench.editor.limit.excludeDirty": true,
+    "workbench.editor.wrapTabs": true,
+    "workbench.editor.highlightModifiedTabs": true,
+    "workbench.editor.preferHistoryBasedLanguageDetection": true,
+    "workbench.editor.tabSizing": "shrink",
+    "workbench.editor.pinnedTabSizing": "shrink",
+    "workbench.editor.tabActionLocation": "left",
+    "workbench.editor.revealIfOpen": true,
+    "workbench.editor.scrollToSwitchTabs": true,
+    "window.zoomLevel": 0,
+    "vsicons.dontShowNewVersionMessage": true,
+    "vsicons.projectDetection.disableDetect": true,
+
+    // ================= Terminal =================
+    "terminal.integrated.fontFamily": "Consolas",
+    "terminal.integrated.fontSize": 13,
+    "terminal.integrated.cursorStyle": "line",
+    "terminal.integrated.scrollback": 10000,
+    "terminal.integrated.cwd": "~",
+    "terminal.integrated.splitCwd": "workspaceRoot",
+    "terminal.integrated.shellIntegration.enabled": true,
+    "terminal.integrated.defaultProfile.windows": "Git Bash",
+    "terminal.integrated.profiles.windows": {
+      "Git Bash": {
+        "path": "C:/Program Files/Git/bin/bash.exe",
+        "args": ["--login", "-i"]
+      },
+      "WSL (mosgaragedev)": {
+        "path": "C:/Windows/System32/wsl.exe",
+        "args": ["-d", "mosgaragedev"],
+        "icon": "terminal-linux"
+      },
+      "PowerShell": {
+        "source": "PowerShell",
+        "icon": "terminal-powershell"
+      }
+    },
+    "terminal.integrated.defaultProfile.linux": "bash",
+    "lldb.launch.cwd": "~",
+
+    // ================= Git / GitHub =================
+    "git.autofetch": true,
+    "git.confirmSync": true,
+    "git.enableSmartCommit": true,
+    "git.fetchOnPull": true,
+    "git.postCommitCommand": "none",
+    "git.ignoreLimitWarning": true,
+    "github.gitAuthentication": true,
+    "gitlens.codeLens.enabled": true,
+    "git-graph.repository.onlyFollowFirstParent": true,
+    "git-autoconfig.configList": [
+      { "user.name": "Mosgarage Dev" },
+      {
+        "user.email": "277760424+mosgaragedev@users.noreply.github.com",
+        "user.name": "Mosgarage Dev"
+      }
+    ],
+
+    // ================= npm / Node =================
+    "npm.packageManager": "npm",
+    "npm.autoDetect": "on",
+    "npm.enableRunFromFolder": true,
+    "npm-intellisense.scanDevDependencies": true,
+    "flow.useNPMPackagedFlow": true,
+    "typescript.check.tscVersion": false,
+    "stylelint.enable": true,
+
+    // ================= Docker / containers =================
+    "docker.showStartPage": false,
+    "docker.containers.sortBy": "Label",
+    "docker.extension.dockerEngineAvailabilityPrompt": false,
+    "docker.extension.enableComposeLanguageServer": false,
+    "githubLocalActions.dockerDesktopPath": "C:/Program Files/Docker/Docker/Docker Desktop.exe",
+
+    // ================= Remote / SSH / server dashboards =================
+    "remote.SSH.configFile": "~/.ssh/config",
+    "remote.SSH.useLocalServer": true,
+    "remote.SSH.showLoginTerminal": true,
+    "remote.SSH.connectTimeout": 15,
+    "remote.autoForwardPorts": true,
+    "remote.autoForwardPortsSource": "hybrid",
+    "daSSHboard.hosts": {
+      "vpc": {
+        "folders": ["/home/devops/workspace.localhost", "/home/devops/data"],
+        "color": "",
+        "icon": ""
+      },
+      "dev": {
+        "folders": ["/home/devops", "/home/devops/data", "/home/devops/workspace"],
+        "color": "",
+        "icon": ""
+      },
+      "mosgaragedev": {
+        "folders": [
+          "C:/Users/igewe/workspace",
+          "C:/Users/igewe/vscode-devcontainer-base",
+          "C:/Users/igewe/mosgarage-cloud-servers",
+          "C:/Users/igewe/.mosgarage-wsm"
+        ],
+        "color": "",
+        "icon": ""
+      }
+    },
+
+    // ================= Languages & tools =================
+    "python.languageServer": "Default",
+    "php.version": "8.3",
+    "intelephense.environment.phpVersion": "8.3",
+    "yaml.disableSchemaDetection": [
+      "**/.github/workflows/*.yml",
+      "**/.github/workflows/*.yaml",
+      "**/.gitea/workflows/*.yml",
+      "**/.gitea/workflows/*.yaml",
+      "**/.forgejo/workflows/*.yml",
+      "**/.forgejo/workflows/*.yaml"
+    ],
+    "dotnet.defaultSolution": "vscodedevcontainerbase.sln",
+    "dotnet.codeLens.enableReferencesCodeLens": true,
+    "dotnet.codeLens.enableTestsCodeLens": true,
+    "dotnetAcquisitionExtension.enablePreviewFeatures": true,
+    "csharp.suppressBuildAssetsNotification": true,
+    "omnisharp.enableEditorConfigSupport": true,
+    "sqltools.useNodeRuntime": true,
+    "sqltools.autoOpenSessionFiles": false,
+    "frontMatter.git.enabled": true,
+    "circleci.filters.branchFilter": "allBranches",
+    "circleci.filters.myPipelinesOnly": false,
+    "firebase.dataConnect.alwaysAllowMutationsInProduction": true,
+    "firebase.emulators.exportOnExit": true,
+    "powerquery.sdk.tools.version": "2.155.2",
+    "aspire.aspireCliExecutablePath": "/home/devops/.aspire/bin/aspire.exe",
+    "fileHeaderCommentHelper.languageConfigs": {
+      "language_javascript": {
+        "template": [
+          "/**",
+          " * Project: workspace.localhost",
+          " * File: $(currentFile)",
+          " * Author: Moses Fabiyi",
+          " */"
+        ]
+      }
+    },
+
+    // ================= Kubernetes / cloud =================
+    "vs-kubernetes": {
+      "vscode-kubernetes.kubectl-path-windows": "/home/devops/.vs-kubernetes/tools/kubectl/kubectl.exe",
+      "vscode-kubernetes.minikube-path-windows": "/home/devops/.vs-kubernetes/tools/minikube/windows-amd64/minikube.exe",
+      "vscode-kubernetes.helm-path-windows": "/home/devops/.vs-kubernetes/tools/helm/windows-amd64/helm.exe"
+    },
+    "azureLogicAppsStandard.enableManagedIdentityAuth": true,
+    "aws.cloudformation.telemetry.enabled": false,
+
+    // ================= AI & Claude =================
+    "claudeCode.preferredLocation": "panel",
+    "claudeCode.useTerminal": true,
+    "claudeCode.enableNewConversationShortcut": true,
+    "claudeCodeChat.wsl.enabled": true,
+    "claudeCodeChat.wsl.distro": "Ubuntu",
+    "claudeCodeChat.wsl.claudePath": "/usr/local/bin/claude",
+    "claudeCodeChat.router.enabled": false,
+    "claude-config.autoRestartAfterConfigChange": true,
+    "claude-config.restartDelay": 2,
+    "chat.mcp.discovery.enabled": {
+      "claude-desktop": true,
+      "cursor-global": true,
+      "cursor-workspace": true,
+      "windsurf": true
+    },
+    "geminicodeassist.updateChannel": "Insiders",
+    "cloudcode.updateChannel": "Insiders",
+    "Codegeex.Privacy": true,
+    "antigravity.marketplaceGalleryItemURL": "https://marketplace.visualstudio.com/items",
+    "antigravity.marketplaceExtensionGalleryServiceURL": "https://marketplace.visualstudio.com/_apis/public/gallery",
+    "aiEnvironmentManager.platform": "linux",
+    "aiEnvironmentManager.pythonEnvType": "venv",
+
+    // ================= Telemetry =================
+    "chromiumide.metrics.showMessage": false,
+    "chromiumide.metrics.collectMetrics": true,
+    "sshWorkspace.language": "en",
+    "workbench.colorCustomizations": {
+      "editor.lineHighlightBackground": "#1073cf2d",
+      "editor.lineHighlightBorder": "#9fced11f",
+      "activityBar.background": "#23295C",
+      "titleBar.activeBackground": "#313981",
+      "titleBar.activeForeground": "#F9F9FD"
+    },
+    "containers.containers.sortBy": "Label"
+  {
+    "editor.defaultFormatter": "Vue.volar",
+    "editor.formatOnPaste": true,
+    "editor.bracketPairColorization.independentColorPoolPerBracketType": true,
+    "editor.columnSelection": true,
+    "editor.definitionLinkOpensInPeek": true,
+    "editor.experimental.asyncTokenizationLogging": true,
+    "editor.experimental.asyncTokenizationVerification": true,
+    "editor.experimental.preferTreeSitter.css": true,
+    "editor.experimental.preferTreeSitter.ini": true,
+    "editor.experimental.preferTreeSitter.regex": true,
+    "files.autoGuessEncoding": true,
+    "editor.inlineSuggest.edits.showCollapsed": true,
+    "cursor.composer.cmdPFilePicker2": true,
+    "cursor.composer.suggestNextPrompt": true

@@ -1,0 +1,168 @@
+{
+  "name": "Mosgarage Ultra DevEx ",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "workspace",
+  "workspaceFolder": "/workspaces/workspace",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "vscode",
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "username": "vscode",
+      "installZsh": true,
+      "configureZshAsDefaultShell": true,
+      "installOhMyZsh": true,
+      "installOhMyZshConfig": true,
+      "ohMyZshTheme": "devcontainers",
+      "upgradePackages": false
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/azure-cli:1": {
+      "version": "latest",
+      "installBicep": true
+    },
+    "ghcr.io/devcontainers/features/aws-cli:1": {
+      "version": "latest"
+    },
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "24",
+      "pnpmVersion": "latest",
+      "installYarnUsingApt": false,
+      "nodeGypDependencies": true
+    },
+    "ghcr.io/devcontainers/features/dotnet:2": {
+      "version": "10.0"
+    },
+    "ghcr.io/devcontainers/features/rust:1": {
+      "version": "latest",
+      "profile": "default",
+      "components": "rustfmt,clippy,rust-src"
+    },
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {
+      "version": "latest",
+      "moby": false,
+      "dockerDashComposeVersion": "v2",
+      "installDockerBuildx": true,
+      "disableIp6tables": false
+    }
+  },
+  "forwardPorts": [8000, 3000, 5173, 5432, 6379, 8080, 11434],
+  "portsAttributes": {
+    "8000": {
+      "label": "VS Code Insiders (web)",
+      "onAutoForward": "notify",
+      "requireLocalPort": false,
+      "elevateIfNeeded": false
+    },
+    "3000": {
+      "label": "Node.js backend",
+      "onAutoForward": "notify",
+      "requireLocalPort": false
+    },
+    "5173": {
+      "label": "Vite / Frontend dev server",
+      "onAutoForward": "silent",
+      "requireLocalPort": false
+    },
+    "8080": {
+      "label": "Adminer",
+      "onAutoForward": "notify",
+      "requireLocalPort": false
+    },
+    "5432": {
+      "label": "PostgreSQL 18 + pgvector",
+      "onAutoForward": "silent",
+      "requireLocalPort": false
+    },
+    "6379": {
+      "label": "Valkey 9",
+      "onAutoForward": "silent",
+      "requireLocalPort": false
+    },
+    "11434": {
+      "label": "Ollama (AI profile)",
+      "onAutoForward": "silent",
+      "requireLocalPort": false
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "silent"
+  },
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "postCreateCommand": "bash .devcontainer/scripts/post-create.sh",
+  "postStartCommand": "bash .devcontainer/scripts/install-code-insiders.sh --start",
+  "postAttachCommand": "bash .devcontainer/scripts/install-code-insiders.sh --url",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "saoudrizwan.claude-dev",
+        "Continue.continue",
+        "ms-dotnettools.csdevkit",
+        "ms-dotnettools.csharp",
+        "rust-lang.rust-analyzer",
+        "vadimcn.vscode-lldb",
+        "tamasfe.even-better-toml",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "biomejs.biome",
+        "ms-azuretools.vscode-docker",
+        "ms-vscode-remote.remote-containers",
+        "eamodio.gitlens",
+        "usernamehw.errorlens",
+        "oderwat.indent-rainbow",
+        "Gruntfuggly.todo-tree",
+        "EditorConfig.EditorConfig",
+        "ms-vscode.PowerShell",
+        "ms-edgedevtools.vscode-edge-devtools",
+        "ms-vscode.vscode-node-azure-pack",
+        "ms-azuretools.vscode-azure-github-copilot",
+        "circleci.circleci",
+        "Trunk.io",
+        "minolasoft.vscode-label-extension",
+        "kuromoka.circleci-status",
+        "felipecaputo.git-project-manager",
+        "joyceerhl.vscode-github-api",
+        "michelemelluso.gitignore",
+        "vinirossa.vscode-gitandgithub-pack",
+        "thimpat.run-script-as-admin",
+        "utiltools.html-preview-utiltools",
+        "azps-tools.azps-tools",
+        "adamwojcikit.pnp-powershell-extension",
+        "tobysmith568.run-in-powershell",
+        "codeflow-studio.claude-code-extension",
+        "cjnoname.claude-terminal",
+        "namdang.ollama-copilot-vscode",
+        "diegoomal.ollama-connection"
+      ],
+      "settings": {
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "terminal.integrated.profiles.linux": {
+          "zsh": {
+            "path": "/usr/bin/zsh",
+            "args": ["-l"]
+          },
+          "bash": {
+            "path": "/usr/bin/bash",
+            "args": ["-l"]
+          }
+        },
+        "terminal.integrated.automationProfile.linux": {
+          "path": "/bin/bash"
+        },
+        "terminal.integrated.defaultProfile.osx": "zsh",
+        "editor.formatOnSave": true,
+        "dotnet.server.useOmnisharp": false,
+        "git.enableCommitSigning": true,
+        "remote.autoForwardPorts": true,
+        "remote.restoreForwardedPorts": true
+      }
+    }
+  }
+}

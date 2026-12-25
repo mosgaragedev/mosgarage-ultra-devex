@@ -1,0 +1,175 @@
+# .git/config — mosgarage/basedevcontainer
+# Aligned with multi-tenant setup (setup-tenants.sh)
+# ─────────────────────────────────────────────────────────────────────────────
+
+[core]
+    repositoryformatversion = 0
+    filemode                = false
+    bare                    = false
+    logallrefupdates        = true
+    symlinks                = false
+    ignorecase              = true
+    autocrlf                = input          # WSL: keep LF on disk, convert on Windows checkout
+    eol                     = lf
+    whitespace              = fix
+    precomposeunicode       = true
+    # Route all git operations through the mosgarage tenant SSH key
+    sshCommand              = ssh -i ~/.ssh/id_mosgarage -o StrictHostKeyChecking=accept-new -o IdentitiesOnly=yes
+
+[remote "origin"]
+    # SSH via tenant alias — no HTTPS, no credential prompts
+    url      = git@github-mosgarage:mosgarage/basedevcontainer.git
+    fetch    = +refs/heads/*:refs/remotes/origin/*
+    # Also fetch GitHub PR heads locally (read-only — useful for review)
+    fetch    = +refs/pull/*/head:refs/remotes/origin/pr/*
+    # Pull tags automatically
+    tagopt   = --tags
+
+[remote "upstream"]
+    # Placeholder — point at a base image / upstream repo if this ever forks one
+    # url   = git@github-mosgarage:someorg/upstream.git
+    # fetch = +refs/heads/*:refs/remotes/upstream/*
+    skipFetchAll = true
+
+# ── Branches ─────────────────────────────────────────────────────────────────
+
+[branch "main"]
+    remote          = origin
+    merge           = refs/heads/main     # fixed: was refs/heads/master
+    rebase          = true                # pull --rebase by default on main
+    description     = "Stable — only receives squash-merges from dev"
+
+[branch "dev"]
+    remote          = origin
+    merge           = refs/heads/dev
+    rebase          = true
+    description     = "Integration branch — feature branches merge here first"
+
+[branch "mosgarage-local"]
+    remote          = origin
+    merge           = refs/heads/dev
+    rebase          = true
+    description     = "Local WSL working branch — rebases onto dev"
+
+# ── Push behaviour ────────────────────────────────────────────────────────────
+
+[push]
+    default         = current             # push current branch to same-named remote branch
+    followTags      = true                # push annotated tags that point to pushed commits
+    autoSetupRemote = true                # auto --set-upstream on first push
+
+# ── Pull / rebase ─────────────────────────────────────────────────────────────
+
+[pull]
+    rebase          = true                # always rebase rather than merge on pull
+    ff              = only               # fail loudly if FF is not possible
+
+[rebase]
+    autoStash       = true               # stash dirty working tree before rebase, pop after
+    autoSquash      = true               # honour fixup!/squash! commit prefixes
+    updateRefs      = true               # cascade rebase through stacked branches (git 2.38+)
+
+# ── Merge ─────────────────────────────────────────────────────────────────────
+
+[merge]
+    ff              = false              # always produce a merge commit when merging (not rebasing)
+    conflictstyle   = zdiff3             # show base context in conflict markers (git 2.35+)
+    tool            = vscode
+
+[mergetool "vscode"]
+    cmd             = code --wait $MERGED
+
+# ── Diff ─────────────────────────────────────────────────────────────────────
+
+[diff]
+    algorithm       = histogram          # better diff quality for code
+    colorMoved      = default            # highlight moved lines separately
+    tool            = vscode
+
+[difftool "vscode"]
+    cmd             = code --wait --diff $LOCAL $REMOTE
+
+# ── Fetch ─────────────────────────────────────────────────────────────────────
+
+[fetch]
+    prune           = true               # delete local remote-tracking refs on fetch if gone
+    prunetags       = true               # same for tags
+    parallel        = 4
+
+# ── Identity (inherited from ~/.tenants/.gitconfig-mosgarage via includeIf) ──
+# The block below is a hardened fallback in case git is run outside ~/dev/mosgarage
+
+[user]
+    name            = mosgaragedev
+    email           = dev@mosgarage.xyz
+
+# ── Credential (SSH key is used — no HTTPS credentials needed) ───────────────
+
+[credential]
+    helper          =                    # clear any system credential helper (SSH only)
+
+# ── Log / UI ──────────────────────────────────────────────────────────────────
+
+[log]
+    date            = iso
+    follow          = true
+
+[status]
+    showUntrackedFiles = all
+    submoduleSummary   = true
+
+[color]
+    ui              = auto
+
+# ── Aliases (repo-local shortcuts) ───────────────────────────────────────────
+
+[alias]
+    # Compact, decorated log
+    lg              = log --oneline --graph --decorate --all
+    # Show last commit
+    last            = log -1 HEAD --stat
+    # Sync: fetch + rebase current branch onto origin/same
+    sync            = !git fetch origin && git rebase origin/$(git rev-parse --abbrev-ref HEAD)
+    # Push current branch and set upstream
+    pub             = !git push --set-upstream origin $(git rev-parse --abbrev-ref HEAD)
+    # Stash including untracked files
+    save            = stash push -u -m
+    # List branches sorted by last commit
+    branches        = branch --sort=-committerdate --format='%(HEAD) %(color:yellow)%(refname:short)%(color:reset) — %(contents:subject) — %(color:blue)(%(committerdate:relative))%(color:reset)'
+    # Delete local branches already merged into main
+    cleanup         = !git branch --merged main | grep -v '^\*\|main\|dev' | xargs -r git branch -d
+    # Fast amend without editing message
+    amend           = commit --amend --no-edit
+    # Show what would be pushed
+    outgoing        = log origin/$(git rev-parse --abbrev-ref HEAD)..HEAD --oneline
+    # Show what would be pulled
+    incoming        = log HEAD..origin/$(git rev-parse --abbrev-ref HEAD) --oneline
+
+# ── Submodules ────────────────────────────────────────────────────────────────
+
+[submodule]
+    recurse         = true               # checkout/pull/push cascades into submodules
+
+# ── GPG signing (optional — uncomment and set key if you want signed commits) ─
+
+# [user]
+#     signingkey      = <YOUR_GPG_KEY_ID>
+# [commit]
+#     gpgsign         = true
+# [tag]
+#     forceSignAnnotated = true
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Branch model for this repo:
+#
+#   main           ← production-stable, squash-merges only from dev
+#   dev            ← integration, feature branches merge here
+#   mosgarage-local ← your WSL working branch, rebases onto dev
+#
+# Workflow:
+#   git checkout mosgarage-local
+#   ... work ...
+#   git sync                  # rebase onto latest dev
+#   git pub                   # push mosgarage-local to origin
+#   # open PR: mosgarage-local → dev
+# ─────────────────────────────────────────────────────────────────────────────

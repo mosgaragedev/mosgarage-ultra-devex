@@ -1,0 +1,29 @@
+# =============================================================================
+# ~/.ssh/config — VS Code Remote-SSH entries for mosgarage.console
+# Add this to your local ~/.ssh/config
+# =============================================================================
+
+# ── mosgarage SSH gateway (shared jump host) ─────────────────────────────────
+Host mosgarage-gateway
+    HostName       console.mosgarage.xyz
+    Port           2222
+    User           coder
+    IdentityFile   ~/.ssh/id_ed25519_mosgaragedev   # your mosgaragedev key
+    ServerAliveInterval 60
+    ServerAliveCountMax 3
+    TCPKeepAlive   yes
+
+# ── Per-workspace shorthand (ws-{id}.console.mosgarage.xyz) ──────────────────
+# Replace {id} with the actual workspace ID from the mosgarage dashboard
+Host mosgarage-ws-*
+    HostName       %h.console.mosgarage.xyz
+    Port           2222
+    User           coder
+    IdentityFile   ~/.ssh/id_ed25519_mosgaragedev
+    ServerAliveInterval 60
+    TCPKeepAlive   yes
+
+# Usage from VS Code:
+#   1. Cmd/Ctrl+Shift+P → "Remote-SSH: Connect to Host"
+#   2. Type: mosgarage-ws-abc123   (or mosgarage-gateway for shared host)
+#   3. VS Code connects, opens /workspace in the remote container

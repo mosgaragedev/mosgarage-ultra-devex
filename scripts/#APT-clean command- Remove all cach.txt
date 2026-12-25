@@ -1,0 +1,19 @@
+#APT-clean command- Remove all cached packages
+# Safe: installed packages don't need their .deb files to keep running
+sudo apt clean
+
+# Verify the cache is cleared
+du -sh /var/cache/apt/archives/
+# Should show a few KB at most
+
+# autoclean: remove only outdated package files
+# Keeps package files that can still be downloaded
+# Removes .deb files for versions that are no longer available in repositories
+sudo apt autoclean
+
+# autoremove: remove packages installed as dependencies
+# that are no longer needed by any installed package
+sudo apt autoremove
+
+# Combine cleanup and autoremove
+sudo apt autoremove --purge && sudo apt clean
